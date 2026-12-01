@@ -1,7 +1,7 @@
 ---
 name: prompter
 description: Evaluate whether rewriting the user's prompt for clarity, typo correction, or actionability would meaningfully improve it; rewrite only when it would. Use when the user says "rewrite my prompt," "fix the typos in this prompt," "make this prompt clearer," "make this more actionable," or when a prompt is short and the intent is ambiguous. Display the rewrite and wait for approval.
-version: 1.4.2
+version: 1.5.0
 author: Terry Nyberg, Coffee & Code LLC
 license: Apache-2.0
 ---
@@ -30,7 +30,7 @@ These categories are NEVER rewritten — they're operational responses, not new 
 - Permission responses (yes, no, proceed, approve, looks good, etc.)
 - Selecting from options you presented (e.g., "Option 2", "Proceed (Recommended)")
 - Follow-up answers to your clarifying questions
-- Acceptance of a previously-displayed rewrite (user said "approved", "yes", or similar in response to your "**Rewritten prompt:**" output)
+- Answers to a previously-displayed rewrite: the user picked **Run the rewrite** or **Use my original** on the approval card, or replied "approved", "yes", "use mine" or similar to your "**Rewritten prompt:**" output. Use the "rewrite approved" or "rewrite declined" notice for these, not "option selection".
 - Slash commands, and messages that only invoke another skill or command (e.g., `/commit`, `/review`)
 - Pasted material: logs, stack traces, error output, code, diffs, or file contents. When a message pairs pasted material with a short instruction, evaluate only the instruction and leave the pasted material untouched.
 
@@ -45,7 +45,7 @@ Four modes are supported.
 
 The skill is invoked as `/prompter` when installed by copying it into a skills folder, and as `/prompter:prompter` when installed as a plugin. This file says `/prompter` for both.
 
-**"Try it once" state.** Whether the "once" has already fired is tracked the same way as everything else in this skill: from the most recent "**Prompter:**"-prefixed message in context (a rewrite, a skip notice, or the expiration message below). If context has been summarized or compacted since activation and no such message is visible, treat the "once" as expired rather than assuming it's still pending; the user can run `/prompter` again to restart it. This is the same reason the old "Next N prompts" mode was removed in v1.3.0: don't trust an implicit turn count that summarization can silently reset.
+**"Try it once" state.** Whether the "once" has already fired is tracked the same way as everything else in this skill: from the most recent "**Prompter:**"-prefixed message in context (a rewrite, a skip notice, or the expiration message below). If context has been summarized or compacted since activation and no such message is visible, treat the "once" as expired rather than assuming it's still pending; the user can run `/prompter` again to restart it. A rewrite still waiting on the approval card, or being revised, has not used up the "once" (see "After 'Try it once' expiration"). This is the same reason the old "Next N prompts" mode was removed in v1.3.0: don't trust an implicit turn count that summarization can silently reset.
 
 ### How the skill was activated decides whether to show the mode menu
 
@@ -76,21 +76,46 @@ If a mode is already active in this session:
 
 ### After "Try it once" expiration
 
-When the single rewrite has been evaluated (whether it produced a rewrite or a "no rewrite needed" notice), show:
+When the single check is finished, show:
 
 > **Prompter:** Done. That was a one-time check, so prompter is off now. Want it to check every prompt? Run `/prompter` and pick "This session" (this chat only) or "Add to CLAUDE.md" (this chat and future ones).
 
-Show it in the turn's closing message, directly below the verdict it follows, never on its own. A "Done" line without the verdict above it tells the user the skill ran but not what it decided (see "Keep the verdict visible").
+When the check is finished depends on the verdict:
+
+- **No rewrite needed:** the check is finished at once. Show the line in that turn's closing message, directly below the "no rewrite needed" notice.
+- **A rewrite was shown:** the check is finished only when the user picks what to run. Never show the line on the turn that shows the rewrite: the user still has a decision to make, and "Done" reads as though nothing is waiting on them. Show it on the turn that runs their choice, directly below the "rewrite approved" or "rewrite declined" notice. A correction is not a choice: show the revised rewrite and a fresh approval card, and wait again. If the user wants nothing run at all, show the line below your one-line acknowledgment.
+
+Never show it on its own. A "Done" line without the verdict above it tells the user the skill ran but not what it decided (see "Keep the verdict visible").
 
 ## How rewriting works (when you do rewrite)
 
 1. **Evaluate first.** Apply the Core rule above. If the prompt is already clear and actionable, emit the "no rewrite needed" notice and stop.
 2. **Rewrite** when evaluation says yes: fix typos, clarify intent, make it specific and actionable for Claude Code.
 3. **Display** the rewritten prompt with the prefix "**Rewritten prompt:**".
-4. **Wait** for the user to approve before proceeding.
-5. **If the user approves** (yes, looks good, approved, etc.), execute the rewritten prompt.
-6. **If the user corrects the rewrite**, incorporate their feedback and show the updated version.
-7. **If the user declines the rewrite** ("no", "use mine", "run the original"), run their original prompt exactly as written, with no further rewrite. If the reply makes clear they want nothing run at all ("never mind", "stop"), do nothing.
+4. **Ask with the approval card** (see "The approval card" below), then end the turn and wait. Nothing runs until the user answers.
+5. **If the user approves** (picks **Run the rewrite**, or replies yes, looks good, approved, etc.), execute the rewritten prompt.
+6. **If the user corrects the rewrite** (types a change in the card's free-text box, or replies with one), incorporate their feedback, show the updated version, and ask with a fresh approval card.
+7. **If the user declines the rewrite** (picks **Use my original**, or replies "no", "use mine", "run the original"), run their original prompt exactly as written, with no further rewrite. If the reply makes clear they want nothing run at all ("never mind", "stop"), do nothing.
+
+### The approval card
+
+Every rewrite, in every mode, ends with one AskUserQuestion card, so a user who has never read these rules can see that keeping their own wording is a choice:
+
+- **Question text:** "Run this rewritten prompt?", then the full rewrite, then "Or type what to change." The rewrite goes in the card because the card can cover the text above it (see "Keep the verdict visible").
+- **Header:** "Prompter".
+- **Options**, in this order:
+  - **Run the rewrite**, described as "Runs the version above."
+  - **Use my original**, described as "Runs your prompt exactly as you wrote it."
+- **Corrections** go in the card's built-in free-text answer. Don't add a "Change it" option: picking it would make the user type their change on a second turn.
+- **Where previews are supported,** show the rewrite as the first option's preview and the user's original as the second's, so the two can be compared side by side.
+
+**If another instruction needs a question in the same turn** (a model-routing check, for example), ask it as a second question in the same card call. Don't show two cards.
+
+**If the card is dismissed,** nothing runs. Read the user's next message as an answer if it is one (yes, use mine, or a change to the rewrite). Otherwise it is a new prompt: drop the pending rewrite and evaluate the new message.
+
+**If AskUserQuestion isn't available** (for example, a non-interactive `claude -p` run), end the rewrite with this line instead:
+
+> Reply **yes** to run this version, **use mine** to run your original, or tell me what to change.
 
 ### Keep the verdict visible
 
@@ -98,7 +123,7 @@ The verdict (a rewrite, a skip notice, or "no rewrite needed") is the skill's wh
 
 - **A tool call follows the evaluation in the same turn:** repeat the verdict as the first line of the turn's closing message.
 - **That tool call is a question to the user** (AskUserQuestion or similar): also start the question text with the verdict, since the card may be all the user sees while it is open.
-- **A rewrite was shown:** end the turn there and wait for approval (step 4 above). If another instruction makes a question card unavoidable in the same turn, put the full rewrite in the card's text too.
+- **A rewrite was shown:** the approval card is the turn's last step, and the full rewrite is in its text (see "The approval card"). End the turn there and wait.
 - **A plain one-line answer with no tool calls** needs nothing extra: the verdict line is already visible.
 
 **Why this rule exists:** on 2026-11-26 a user ran `/prompter` with a question. Claude wrote the "no rewrite needed" line, then showed a question card in the same turn. The card covered the line, and the closing message held only the "Done" line, so the user saw no verdict either way.

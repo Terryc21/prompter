@@ -3,11 +3,12 @@
 *Moved out of the README on 2026-08-28 so the landing page stays a 4-minute read. Nothing was
 cut — this is the full upgrade guide.*
 
-## v1.4.1 to v1.4.2
+## v1.4.1 to v1.5.0
 
-One wording fix, nothing removed:
+Nothing was removed. Two changes to what you see after a rewrite:
 
-- **The "Try it once" closing line says what happened.** It used to read "Done. Like it? Run `/prompter` again and choose 'This session' or 'Add to CLAUDE.md' to keep it going," which didn't say that prompter had turned itself off, and could read as though your task was finished while a rewrite was still waiting for your approval. It now says the check was one-time, that prompter is off, and what each choice does: "This session" (this chat only) or "Add to CLAUDE.md" (this chat and future ones). It still starts with "**Prompter:** Done.", so anything that matches on that prefix keeps working.
+- **You answer a rewrite with a card.** Every rewrite now ends with a card: **Run the rewrite**, **Use my original**, or type what to change in its text box. Before, prompter showed the rewrite and waited without saying what you could reply, so keeping your own wording was a choice only README readers knew about. Typed replies ("yes", "use mine", a correction) still work, and runs without cards (such as `claude -p`) get a one-line text version of the same choices.
+- **The "Try it once" closing line says what happened, and waits for your choice.** It used to read "Done. Like it? Run `/prompter` again and choose 'This session' or 'Add to CLAUDE.md' to keep it going," right under a rewrite you hadn't answered yet, which read as though your task was finished. It now appears after you pick what to run, and says the check was one-time, that prompter is off, and what each choice does: "This session" (this chat only) or "Add to CLAUDE.md" (this chat and future ones). It still starts with "**Prompter:** Done.", so anything that matches on that prefix keeps working.
 
 To upgrade, follow "How to upgrade" below. For a plugin install, run `claude plugin update prompter@prompter` in a terminal instead.
 

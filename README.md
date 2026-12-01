@@ -9,7 +9,7 @@ Most of the time it wouldn't, and your prompt runs as written. When a prompt is 
 or missing something obvious, prompter shows you a sharper version and waits. You approve it,
 correct it, or run your original.
 
-*5 min read · [21 worked examples](examples/Prompter-Examples.md) · [what changed in v1.4.2](UPGRADING.md)*
+*5 min read · [21 worked examples](examples/Prompter-Examples.md) · [what changed in v1.5.0](UPGRADING.md)*
 
 ---
 
@@ -42,9 +42,10 @@ When a rewrite would help, it does only what the prompt needs. The most common m
 - **Resolve "that file".** When the conversation makes it clear which file, the rewrite names it. When it doesn't, prompter asks.
 - **Fix typos, keep your voice.** Spelling gets fixed; casual phrasing stays.
 
-The rewrite appears under the label **Rewritten prompt:**, and nothing runs until you answer.
-Say yes and the rewrite runs. Correct it and you get a new version. Say no and your original runs
-exactly as you typed it.
+The rewrite appears under the label **Rewritten prompt:**, followed by a card, and nothing runs
+until you answer. Pick **Run the rewrite** and the rewrite runs. Pick **Use my original** and your
+prompt runs exactly as you typed it. Type a change in the card's text box and you get a new version
+to approve. Where cards aren't available, reply "yes", "use mine", or the change instead.
 
 ---
 
@@ -158,7 +159,7 @@ version? [UPGRADING.md](UPGRADING.md) lists what changed.
 
 ## Where it stands
 
-**v1.4.2.** Built and used daily while shipping [Stuffolio](https://stuffolio.app). It started
+**v1.5.0.** Built and used daily while shipping [Stuffolio](https://stuffolio.app). It started
 inside [tutorial-creator](https://github.com/Terryc21/tutorial-creator) (then called
 `code-smarter`) and moved to its own repository, commit history included, so people looking for
 prompt rewriting could find it.
@@ -167,7 +168,7 @@ prompt rewriting could find it.
 
 - **It only knows what the conversation shows.** It can name "that file" only if the file came up.
   Otherwise it asks, which costs you a reply.
-- **Every rewrite costs one reply.** Nothing runs until you approve, correct, or decline. Clear
+- **Every rewrite costs one click.** Nothing runs until you approve, correct, or decline. Clear
   prompts cost nothing, because prompter skips them.
 - **A long session can lose track of the mode.** When Claude Code compacts a long conversation,
   "Try it once" and "This session" can be forgotten. Run `/prompter` again to restart. The
