@@ -77,6 +77,8 @@ see that before anything runs.
 
 > Diagnose flakiness in the test suite before changing anything. Categorize each failing test as: (1) timing-dependent (sleeps, polling, real clocks), (2) order-dependent (shared state, leaking fixtures), (3) environment-dependent (network, filesystem, machine-specific), or (4) genuinely racy (concurrency bugs in the code under test). Produce a ranked table with the test name, category, and confidence. Don't apply fixes yet.
 
+Below the rewrite, a card asks what to run: **Run the rewrite**, **Use my original**, or type a change.
+
 What prompter did:
 
 - **Refused to skip the diagnosis.** "Fix them" became "diagnose, categorize, rank." The original would have started editing tests before anyone knew *which kind* of flake was at play, and a fix for a timing flake can make an order-dependence flake worse.
@@ -97,7 +99,7 @@ how long it should stay on:
 
 | Mode | What happens |
 |---|---|
-| **Try it once** | Evaluates your next prompt, rewrites it if that helps, then stops. A good first run. |
+| **Try it once** | Evaluates your next prompt, rewrites it if that helps, then turns itself off and tells you how to keep it on. A good first run. |
 | **This session** | Evaluates every prompt for the rest of this conversation. No files change. |
 | **Add to CLAUDE.md** | Writes a short Prompt Rewriting rule into this project's `CLAUDE.md` or your global `~/.claude/CLAUDE.md`, your choice, so it stays on in future sessions. If a rule is already there, prompter shows you the difference and keeps yours unless you say otherwise. |
 | **Remove from CLAUDE.md** | Takes the rule out again. Offered only when the rule exists, and names the file it's in. |
