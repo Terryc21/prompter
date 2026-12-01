@@ -3,6 +3,14 @@
 *Moved out of the README on 2026-08-28 so the landing page stays a 4-minute read. Nothing was
 cut — this is the full upgrade guide.*
 
+## v1.4.1 to v1.4.2
+
+One wording fix, nothing removed:
+
+- **The "Try it once" closing line says what happened.** It used to read "Done. Like it? Run `/prompter` again and choose 'This session' or 'Add to CLAUDE.md' to keep it going," which didn't say that prompter had turned itself off, and could read as though your task was finished while a rewrite was still waiting for your approval. It now says the check was one-time, that prompter is off, and what each choice does: "This session" (this chat only) or "Add to CLAUDE.md" (this chat and future ones). It still starts with "**Prompter:** Done.", so anything that matches on that prefix keeps working.
+
+To upgrade, follow "How to upgrade" below. For a plugin install, run `claude plugin update prompter@prompter` in a terminal instead.
+
 ## v1.4.0 to v1.4.1
 
 One fix, nothing removed:

@@ -1,7 +1,7 @@
 ---
 name: prompter
 description: Evaluate whether rewriting the user's prompt for clarity, typo correction, or actionability would meaningfully improve it; rewrite only when it would. Use when the user says "rewrite my prompt," "fix the typos in this prompt," "make this prompt clearer," "make this more actionable," or when a prompt is short and the intent is ambiguous. Display the rewrite and wait for approval.
-version: 1.4.1
+version: 1.4.2
 author: Terry Nyberg, Coffee & Code LLC
 license: Apache-2.0
 ---
@@ -78,7 +78,7 @@ If a mode is already active in this session:
 
 When the single rewrite has been evaluated (whether it produced a rewrite or a "no rewrite needed" notice), show:
 
-> **Prompter:** Done. Like it? Run `/prompter` again and choose "This session" or "Add to CLAUDE.md" to keep it going.
+> **Prompter:** Done. That was a one-time check, so prompter is off now. Want it to check every prompt? Run `/prompter` and pick "This session" (this chat only) or "Add to CLAUDE.md" (this chat and future ones).
 
 Show it in the turn's closing message, directly below the verdict it follows, never on its own. A "Done" line without the verdict above it tells the user the skill ran but not what it decided (see "Keep the verdict visible").
 
