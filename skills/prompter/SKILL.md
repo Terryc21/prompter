@@ -1,7 +1,7 @@
 ---
 name: prompter
 description: Evaluate whether rewriting the user's prompt for clarity, typo correction, or actionability would meaningfully improve it; rewrite only when it would. Use when the user says "rewrite my prompt," "fix the typos in this prompt," "make this prompt clearer," "make this more actionable," or when a prompt is short and the intent is ambiguous. Display the rewrite and wait for approval.
-version: 1.5.0
+version: 1.6.0
 author: Terry Nyberg, Coffee & Code LLC
 license: Apache-2.0
 ---
@@ -31,6 +31,7 @@ These categories are NEVER rewritten — they're operational responses, not new 
 - Selecting from options you presented (e.g., "Option 2", "Proceed (Recommended)")
 - Follow-up answers to your clarifying questions
 - Answers to a previously-displayed rewrite: the user picked **Run the rewrite** or **Use my original** on the approval card, or replied "approved", "yes", "use mine" or similar to your "**Rewritten prompt:**" output. Use the "rewrite approved" or "rewrite declined" notice for these, not "option selection".
+- An edited rewrite: the user picked **Edit the suggested rewrite**, and their next message is their edited version of it. Run it exactly as written, with the "edited rewrite" notice. Never rewrite it again.
 - Slash commands, and messages that only invoke another skill or command (e.g., `/commit`, `/review`)
 - Pasted material: logs, stack traces, error output, code, diffs, or file contents. When a message pairs pasted material with a short instruction, evaluate only the instruction and leave the pasted material untouched.
 
@@ -83,7 +84,7 @@ When the single check is finished, show:
 When the check is finished depends on the verdict:
 
 - **No rewrite needed:** the check is finished at once. Show the line in that turn's closing message, directly below the "no rewrite needed" notice.
-- **A rewrite was shown:** the check is finished only when the user picks what to run. Never show the line on the turn that shows the rewrite: the user still has a decision to make, and "Done" reads as though nothing is waiting on them. Show it on the turn that runs their choice, directly below the "rewrite approved" or "rewrite declined" notice. A correction is not a choice: show the revised rewrite and a fresh approval card, and wait again. If the user wants nothing run at all, show the line below your one-line acknowledgment.
+- **A rewrite was shown:** the check is finished only when the user picks what to run. Never show the line on the turn that shows the rewrite: the user still has a decision to make, and "Done" reads as though nothing is waiting on them. Show it on the turn that runs their choice, directly below the "rewrite approved", "rewrite declined" or "edited rewrite" notice. Picking **Edit the suggested rewrite** is not yet a choice either: the check finishes when their edited version runs. A correction is not a choice: show the revised rewrite and a fresh approval card, and wait again. If the user wants nothing run at all, show the line below your one-line acknowledgment.
 
 Never show it on its own. A "Done" line without the verdict above it tells the user the skill ran but not what it decided (see "Keep the verdict visible").
 
@@ -96,17 +97,19 @@ Never show it on its own. A "Done" line without the verdict above it tells the u
 5. **If the user approves** (picks **Run the rewrite**, or replies yes, looks good, approved, etc.), execute the rewritten prompt.
 6. **If the user corrects the rewrite** (types a change in the card's free-text box, or replies with one), incorporate their feedback, show the updated version, and ask with a fresh approval card.
 7. **If the user declines the rewrite** (picks **Use my original**, or replies "no", "use mine", "run the original"), run their original prompt exactly as written, with no further rewrite. If the reply makes clear they want nothing run at all ("never mind", "stop"), do nothing.
+8. **If the user wants to edit the rewrite themselves** (picks **Edit the suggested rewrite**), show the rewrite again as a fenced `text` block, followed by one line: "Copy this, change what you like, and send it back. I'll run what you send exactly as written." End the turn there, with no card. When their edited version arrives, run it as written with the "edited rewrite" notice, and do not evaluate or rewrite it again. If their reply instead says to run the rewrite or the original, or to stop, treat it as step 5, 7 or the stop case.
 
 ### The approval card
 
 Every rewrite, in every mode, ends with one AskUserQuestion card, so a user who has never read these rules can see that keeping their own wording is a choice:
 
-- **Question text:** "Run this rewritten prompt?", then the full rewrite, then "Or type what to change." The rewrite goes in the card because the card can cover the text above it (see "Keep the verdict visible").
+- **Question text:** "Run this rewritten prompt?", then the full rewrite, then "Or describe a change in the box below." The rewrite goes in the card because the card can cover the text above it (see "Keep the verdict visible").
 - **Header:** "Prompter".
 - **Options**, in this order:
   - **Run the rewrite**, described as "Runs the version above."
   - **Use my original**, described as "Runs your prompt exactly as you wrote it."
-- **Corrections** go in the card's built-in free-text answer. Don't add a "Change it" option: picking it would make the user type their change on a second turn.
+  - **Edit the suggested rewrite**, described as "Shows the rewrite as text you can copy, change and send back. What you send runs as written." (step 8)
+- **Two ways to change it.** A user who wants to *describe* a change ("drop the second step") types it in the card's built-in free-text answer, and gets a revised rewrite and a fresh card (step 6). A user who wants to change the *words* themselves picks **Edit the suggested rewrite** (step 8). Don't add a separate "Change it" option: describing a change already works from the box.
 - **Where previews are supported,** show the rewrite as the first option's preview and the user's original as the second's, so the two can be compared side by side.
 
 **If another instruction needs a question in the same turn** (a model-routing check, for example), ask it as a second question in the same card call. Don't show two cards.
@@ -115,7 +118,7 @@ Every rewrite, in every mode, ends with one AskUserQuestion card, so a user who 
 
 **If AskUserQuestion isn't available** (for example, a non-interactive `claude -p` run), end the rewrite with this line instead:
 
-> Reply **yes** to run this version, **use mine** to run your original, or tell me what to change.
+> Reply **yes** to run this version, **use mine** to run your original, **edit** to change the words yourself, or tell me what to change.
 
 ### Keep the verdict visible
 
@@ -137,6 +140,7 @@ When skipping a rewrite, emit a single-line notice with the prefix `**Prompter:*
 - `**Prompter:** skipped (follow-up answer), executing immediately.`
 - `**Prompter:** skipped (rewrite approved), executing rewritten prompt.`
 - `**Prompter:** skipped (rewrite declined), running your original prompt.`
+- `**Prompter:** skipped (edited rewrite), running your edited prompt.`
 - `**Prompter:** skipped (command or pasted material), executing immediately.`
 - `**Prompter:** no rewrite needed, prompt is already clear and actionable.`
 

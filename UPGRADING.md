@@ -3,6 +3,14 @@
 *Moved out of the README on 2026-08-28 so the landing page stays a 4-minute read. Nothing was
 cut — this is the full upgrade guide.*
 
+## v1.5.0 to v1.6.0
+
+Nothing was removed. One addition to the card after a rewrite:
+
+- **Edit the suggested rewrite yourself.** The card has a third button, **Edit the suggested rewrite**. Pick it and the rewrite comes back as plain text: copy it, change the words, and send it back, and your version runs exactly as you wrote it, without being rewritten again. Before, the only way to change a rewrite was to describe the change and get a new version back. That route still works, and the card now says where: "Or describe a change in the box below." Runs without cards (such as `claude -p`) accept **edit** as a reply.
+
+To upgrade, follow "How to upgrade" below. For a plugin install, run `claude plugin update prompter@prompter` in a terminal instead.
+
 ## v1.4.1 to v1.5.0
 
 Nothing was removed. Two changes to what you see after a rewrite:

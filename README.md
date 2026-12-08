@@ -7,9 +7,9 @@
 prompter reads each prompt before Claude acts on it and decides whether a rewrite would help.
 Most of the time it wouldn't, and your prompt runs as written. When a prompt is vague, misspelled,
 or missing something obvious, prompter shows you a sharper version and waits. You approve it,
-correct it, or run your original.
+correct it, edit it yourself, or run your original.
 
-*5 min read · [21 worked examples](examples/Prompter-Examples.md) · [what changed in v1.5.0](UPGRADING.md)*
+*5 min read · [21 worked examples](examples/Prompter-Examples.md) · [what changed in v1.6.0](UPGRADING.md)*
 
 ---
 
@@ -44,8 +44,10 @@ When a rewrite would help, it does only what the prompt needs. The most common m
 
 The rewrite appears under the label **Rewritten prompt:**, followed by a card, and nothing runs
 until you answer. Pick **Run the rewrite** and the rewrite runs. Pick **Use my original** and your
-prompt runs exactly as you typed it. Type a change in the card's text box and you get a new version
-to approve. Where cards aren't available, reply "yes", "use mine", or the change instead.
+prompt runs exactly as you typed it. Pick **Edit the suggested rewrite** and it comes back as plain text: change
+the words, send it, and your version runs as written. Or describe a change in the card's text box and
+you get a new version to approve. Where cards aren't available, reply "yes", "use mine", "edit", or
+the change instead.
 
 ---
 
@@ -77,7 +79,7 @@ see that before anything runs.
 
 > Diagnose flakiness in the test suite before changing anything. Categorize each failing test as: (1) timing-dependent (sleeps, polling, real clocks), (2) order-dependent (shared state, leaking fixtures), (3) environment-dependent (network, filesystem, machine-specific), or (4) genuinely racy (concurrency bugs in the code under test). Produce a ranked table with the test name, category, and confidence. Don't apply fixes yet.
 
-Below the rewrite, a card asks what to run: **Run the rewrite**, **Use my original**, or type a change.
+Below the rewrite, a card asks what to run: **Run the rewrite**, **Use my original**, **Edit the suggested rewrite**, or describe a change.
 
 What prompter did:
 
@@ -161,7 +163,7 @@ version? [UPGRADING.md](UPGRADING.md) lists what changed.
 
 ## Where it stands
 
-**v1.5.0.** Built and used daily while shipping [Stuffolio](https://stuffolio.app). It started
+**v1.6.0.** Built and used daily while shipping [Stuffolio](https://stuffolio.app). It started
 inside [tutorial-creator](https://github.com/Terryc21/tutorial-creator) (then called
 `code-smarter`) and moved to its own repository, commit history included, so people looking for
 prompt rewriting could find it.
