@@ -9,7 +9,7 @@ Most of the time it wouldn't, and your prompt runs as written. When a prompt is 
 or missing something obvious, prompter shows you a sharper version and waits. You approve it,
 correct it, edit it yourself, or run your original.
 
-*5 min read · [21 worked examples](examples/Prompter-Examples.md) · [what changed in v1.6.0](UPGRADING.md)*
+*5 min read · [22 worked examples](examples/Prompter-Examples.md) · [what changed in v1.6.0](UPGRADING.md)*
 
 ---
 
@@ -88,7 +88,7 @@ What prompter did:
 - **Specified the deliverable shape.** A ranked table with name, category, and confidence: reviewable in 30 seconds, not a wall of prose.
 - **Added the missing guardrail.** "Don't apply fixes yet," the obvious thing the user would have written if they hadn't been mid-thought.
 
-[All 21 worked examples](examples/Prompter-Examples.md) cover typo repair, unclear references,
+[All 22 worked examples](examples/Prompter-Examples.md) cover typo repair, unclear references,
 stacked questions, threat-model framing for "find a security issue in the auth code", and the
 cases where prompter correctly leaves a prompt alone.
 

@@ -7,7 +7,7 @@ A representative sample of what Prompter does to user input before Claude Code a
 
 ## Contents
 
-Twenty-one examples, in file order. Pattern themes are noted in parentheses.
+Twenty-two examples, in file order. Pattern themes are noted in parentheses.
 
 1. "the api is returning 500 fix it" (*diagnose-before-fix*)
 2. "make this match the design" (*specify dimensions*)
@@ -30,6 +30,7 @@ Twenty-one examples, in file order. Pattern themes are noted in parentheses.
 19. "chek if hte test for cateogry coutn…" (*typo repair*)
 20. "Run npm test" (*no rewrite needed*)
 21. "identify items in Claude.md that look like they were added to fix an issue that no lonerg exists…" (*pin analytical ask into named categories, plus guardrail*)
+22. "ignoring Claude.md, unforget ledgers… what is the fastest, safe way to complete coding syncing…" (*turn exclusions into named sources, define "safe", fence adjacent scope*)
 
 ---
 **Raw:**
@@ -246,6 +247,32 @@ What prompter did:
 > Audit `CLAUDE.md` for rules that were added to fix a past problem but are now liabilities. For each, classify which failure mode it hits: (a) **stale** — the issue it guarded against no longer exists; (b) **counterproductive** — it now causes more friction than the problem it prevented; or (c) **over-restrictive** — it blocks you from making a better decision in cases the rule's author didn't anticipate. Cite the specific line/section, explain the original intent (why it was likely added), why it's now a problem, and a proposed change. Don't edit yet — present findings in a table for approval first.
 
 ("Look for stale/counterproductive rules" is a vague analytical ask that would return an unstructured list. The rewrite pins it into a deliverable shape: three *named* failure-mode categories to classify against, a fixed per-finding structure (cite → intent → problem → proposed change), and a "don't edit yet, table first" guardrail the user clearly wanted but hadn't stated. It also silently repairs the typos. This is the highest-value class of rewrite — turning an open-ended request into something the model can execute consistently.)
+
+---
+
+**Raw:**
+> ignoring Claude.md, unforget ledgers, other ledgers, existing implementation plans, memories, current and past sessions, what is the fastest, safe way to complete coding syncing stuffolio syncing across user devices, using apple cloudkit and syncing guidelines and standards to make stuffolio ready for App tore review submission.
+
+**Rewritten:**
+> Set aside CLAUDE.md, the unforget ledgers and other ledgers, existing implementation plans, memories, and current and past sessions. Base this only on the Stuffolio source code as it is now and on Apple's CloudKit documentation and sync guidance.
+>
+> Question: what is the fastest **safe** way to finish Stuffolio's CloudKit sync across one user's own devices, so the app is ready for App Store review? "Safe" means no user data is lost or duplicated, and the app does not fail when iCloud is unavailable or the user is signed out.
+>
+> 1. Read the sync code and describe what exists today and what is missing or incomplete.
+> 2. Compare it with Apple's guidance: CKSyncEngine or SwiftData+CloudKit use, record zones, conflict handling, CKError and retry handling, iCloud account changes, Production schema deployment, entitlements, and anything App Review checks related to sync.
+> 3. Recommend the shortest path to done, as a ranked list of the remaining work with effort and risk for each, and say what can be cut or deferred without risk to data.
+> 4. Separately, say in a line or two what sharing between users (Family Sharing) would add, without folding it into the plan.
+>
+> Don't edit any code yet.
+
+What prompter did:
+
+- **Kept the unusual constraint and turned it into a positive instruction.** "Ignoring" five kinds of context says what not to read, but not what to read instead. The rewrite names the two sources the answer must rest on: the code as it is now, and Apple's own guidance.
+- **Defined "safe".** Speed and safety pull against each other, so an undefined "safe" lets the answer pick whichever is convenient. The rewrite fixes it to the two failures that matter for sync: lost or duplicated data, and an app that breaks without iCloud.
+- **Pinned the comparison.** "Apple's guidelines and standards" became a named checklist (zones, conflicts, error and retry handling, account changes, schema deployment, entitlements), so the answer can't skip the parts that are hard.
+- **Named the deliverable.** A ranked list with effort and risk per item, plus an explicit cut-or-defer call, instead of an essay.
+- **Fenced off the adjacent scope.** "Across user devices" is one user's sync. Sharing between users is much larger work, so it gets a separate line rather than silently joining the plan.
+- **Repaired the typos and the run-on** ("coding syncing stuffolio syncing", "App tore") and added the "don't edit any code yet" guardrail that a "what is the fastest way" question implies.
 
 ---
 
