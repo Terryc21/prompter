@@ -2,7 +2,7 @@
 name: prompter
 description: Evaluate whether rewriting the user's prompt for clarity, typo correction, or actionability would meaningfully improve it; rewrite only when it would. Use when the user says "rewrite my prompt," "fix the typos in this prompt," "make this prompt clearer," "make this more actionable," or when a prompt is short and the intent is ambiguous. Display the rewrite and wait for approval.
 version: 1.6.0
-author: Terry Nyberg, Coffee & Code LLC
+author: Terry Nyberg, Dark Roast Coding LLC
 license: Apache-2.0
 ---
 
